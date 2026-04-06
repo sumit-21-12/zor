@@ -21,7 +21,7 @@ const updateStatusSchema = z.object({
   isActive: z.boolean(),
 });
 
-// GET /api/users - List all users
+// GET /api/user - List all users
 export const getUsers = async (req: Request, res: Response): Promise<any> => {
   try {
     const users = await prisma.user.findMany({
@@ -42,12 +42,12 @@ export const getUsers = async (req: Request, res: Response): Promise<any> => {
   }
 };
 
-// POST /api/users - Admin explicitly creates a new user
+// POST /api/user - Admin explicitly creates a new user
 export const createUser = async (req: Request, res: Response): Promise<any> => {
   try {
     const parsedData = createUserSchema.safeParse(req.body);
     if (!parsedData.success) {
-      return res.status(400).json({ error: parsedData.error.errors });
+      return res.status(400).json({ error: parsedData.error.issues });
     }
 
     const { email, password, role } = parsedData.data;
@@ -75,7 +75,7 @@ export const createUser = async (req: Request, res: Response): Promise<any> => {
   }
 };
 
-// PATCH /api/users/:id/role - Update user role
+// PATCH /api/user/:id/role - Update user role
 export const updateUserRole = async (req: Request, res: Response): Promise<any> => {
   try {
     const { id } = req.params;
@@ -103,7 +103,7 @@ export const updateUserRole = async (req: Request, res: Response): Promise<any> 
   }
 };
 
-// PATCH /api/users/:id/status - Update user status(Active/Inactive)
+// PATCH /api/user/:id/status - Update user status(Active/Inactive)
 export const updateUserStatus = async (req: Request, res: Response): Promise<any> => {
   try {
     const { id } = req.params;
@@ -131,7 +131,7 @@ export const updateUserStatus = async (req: Request, res: Response): Promise<any
   }
 };
 
-// PATCH /api/users/:id - Soft delete a user
+// PATCH /api/user/:id - Soft delete a user
 export const deleteUser = async (req: Request, res: Response): Promise<any> => {
   try {
     const { id } = req.params;
@@ -156,7 +156,7 @@ export const deleteUser = async (req: Request, res: Response): Promise<any> => {
       }
     });
 
-    res.status(200).json({ message: 'User deleted successfully (soft delete)' });
+    res.status(200).json({ message: 'User deleted successfully ' });
 
   } catch (error) {
     console.error(error);

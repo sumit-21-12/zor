@@ -10,7 +10,7 @@ const dateFilterSchema = z.object({
   endDate: z.string().datetime().optional(),
 });
 
-// WHERE clause from parsed dates
+
 const getDateFilter = (query: any) => {
   const parsed = dateFilterSchema.parse(query);
   const where: any = {};
@@ -60,28 +60,41 @@ export const getSummary = async (req: Request, res: Response): Promise<any> => {
 export const getCategoryBreakdown = async (req: Request, res: Response): Promise<any> => {
   try {
     const where = getDateFilter(req.query);
-    // Only looking at expenses for the category breakdown
-    where.type = 'EXPENSE'; 
 
     const categoryTotals = await prisma.transaction.groupBy({
-      by: ['category'],
+      by: ['category', 'type'], 
       where,
       _sum: { amount: true },
       orderBy: { _sum: { amount: 'desc' } }
     });
 
-    const formattedData = categoryTotals.map((c) => ({
-      category: c.category,
-      total: c._sum.amount || 0
-    }));
+    
+    const formattedData: any = {};
 
-    res.status(200).json(formattedData);
+    categoryTotals.forEach((c) => {
+      if (!formattedData[c.category]) {
+        formattedData[c.category] = {
+          category: c.category,
+          income: 0,
+          expense: 0
+        };
+      }
+
+      if (c.type === 'INCOME') {
+        formattedData[c.category].income = c._sum.amount || 0;
+      }
+
+      if (c.type === 'EXPENSE') {
+        formattedData[c.category].expense = c._sum.amount || 0;
+      }
+    });
+
+    res.status(200).json(Object.values(formattedData));
   } catch (error) {
     console.error(error);
     res.status(400).json({ error: 'Invalid parameters or server error' });
   }
 };
-
  
 // GET /api/dashboard/trends (V, A, Ad)
  
@@ -96,7 +109,7 @@ export const getTrends = async (req: Request, res: Response): Promise<any> => {
       orderBy: { date: 'asc' }
     });
 
-    // Group by Month (e.g., "2026-04") in memory 
+    // Group by Month  in memory 
     const trends = transactions.reduce((acc: any, curr) => {
       const monthYear = curr.date.toISOString().substring(0, 7); 
       

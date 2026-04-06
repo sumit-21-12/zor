@@ -1,6 +1,7 @@
 // src/middlewares/auth.middleware.ts
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import prisma from '../db.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_secret';
 
@@ -17,7 +18,7 @@ declare global {
 }
 
 // 2. Authentication Middleware 
-export const authenticateToken = (req: Request, res: Response, next: NextFunction): void => {
+export const authenticateToken = async(req: Request, res: Response, next: NextFunction): void => {
   // Get the token from the "Authorization" header
   const authHeader = req.headers.authorization;
   const token = authHeader && authHeader.split(' ')[1]; // Format: "Bearer <token>"
@@ -30,6 +31,13 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
   try {
     // Verify the token
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: string; role: string };
+    
+     const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+
+    if (!user || user.isDeleted || !user.isActive) {
+      res.status(403).json({ error: 'Your account is deleted or inactive.' });
+      return;
+    }
     
     req.user = decoded;
     
