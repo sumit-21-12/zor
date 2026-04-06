@@ -40,7 +40,7 @@ export const signup = async (req: Request, res: Response): Promise<any> => {
       data: {
         email,
         passwordHash,
-       role: 'VIEWER', // Default to VIEWER if not provided
+       role: 'ADMIN', // Default to ADMIN if not provided
       },
     });
 
