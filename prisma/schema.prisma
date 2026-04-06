@@ -36,7 +36,7 @@ model User {
   id           String        @id @default(uuid())
   email        String        @unique
   passwordHash String
-  role         Role          @default(VIEWER)
+  role         Role          @default(ADMIN)
   isActive     Boolean       @default(true)
   isDeleted    Boolean       @default(false)
   transactions Transaction[] 
